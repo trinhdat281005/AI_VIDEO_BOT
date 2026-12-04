@@ -1,0 +1,599 @@
+{
+  "id": "ai-video-bot-main-workflow",
+  "name": "AI Video Bot - Lịch Sử Việt Nam",
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [80, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        },
+        "timezone": "Asia/Ho_Chi_Minh"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Pick Topic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300],
+      "parameters": {
+        "jsCode": "const topics = [\n  'Đinh_Tiên_Hoàng',\n  'Lê_Lợi',\n  'Trần_Hưng_Đạo',\n  'Nguyễn_Huệ',\n  'Hai_Bà_Trưng',\n  'Lý_Thái_Tổ',\n  'Trần_Nhân_Tông',\n  'Nguyễn_Trãi',\n  'Lê_Thánh_Tông',\n  'Phan_Bội_Châu'\n];\n\nconst topic = topics[Math.floor(Math.random() * topics.length)];\nconst displayName = topic.replace(/_/g, ' ');\n\nreturn [{\n  json: {\n    topic,\n    displayName,\n    jobId: `job_${Date.now()}`,\n    startedAt: new Date().toISOString()\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Fetch Wikipedia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://vi.wikipedia.org/api/rest_v1/page/summary/{{ $json.topic }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "AIVideoBot/1.0 (n8n automation)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Prepare Claude Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300],
+      "parameters": {
+        "jsCode": "const wikiData = $input.item.json;\nconst prevData = $('Pick Topic').item.json;\n\nconst title = wikiData.title || prevData.displayName;\nconst extract = wikiData.extract || '';\nconst thumbnail = wikiData.thumbnail?.source || '';\n\nconst systemPrompt = `Bạn là chuyên gia sản xuất video lịch sử Việt Nam. Tạo kịch bản video ngắn 3-5 phút cho YouTube.`;\n\nconst userPrompt = `Dựa trên thông tin Wikipedia sau về \"${title}\":\n\n${extract}\n\nTạo kịch bản video gồm 5-7 cảnh (scenes). Trả về JSON hợp lệ theo format sau, KHÔNG thêm bất kỳ text nào khác:\n\n{\n  \"title\": \"Tiêu đề video hấp dẫn\",\n  \"description\": \"Mô tả video cho YouTube (100-150 từ)\",\n  \"tags\": [\"tag1\", \"tag2\", \"tag3\"],\n  \"scenes\": [\n    {\n      \"scene_number\": 1,\n      \"narration\": \"Lời thoại tiếng Việt cho cảnh này (30-60 từ)\",\n      \"image_prompt\": \"Detailed English prompt for AI image generation, historical Vietnamese setting, cinematic, 4K\",\n      \"duration\": 10,\n      \"transition\": \"fade\"\n    }\n  ]\n}`;\n\nreturn [{\n  json: {\n    ...prevData,\n    wikiTitle: title,\n    wikiExtract: extract,\n    wikiThumbnail: thumbnail,\n    systemPrompt,\n    userPrompt\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Claude API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $credentials.anthropicApi.apiKey }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": []
+        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 4096,\n  \"system\": {{ JSON.stringify($json.systemPrompt) }},\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.userPrompt) }}\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropicApi",
+          "name": "Anthropic API"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Parse Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 300],
+      "parameters": {
+        "jsCode": "const claudeResponse = $input.item.json;\nconst prevData = $('Prepare Claude Prompt').item.json;\n\n// Extract text content from Claude response\nlet rawText = '';\nif (claudeResponse.content && Array.isArray(claudeResponse.content)) {\n  rawText = claudeResponse.content\n    .filter(c => c.type === 'text')\n    .map(c => c.text)\n    .join('');\n} else if (typeof claudeResponse.content === 'string') {\n  rawText = claudeResponse.content;\n}\n\n// Parse JSON from response\nlet script;\ntry {\n  // Try direct parse first\n  script = JSON.parse(rawText);\n} catch (e) {\n  // Extract JSON block from markdown code fences\n  const jsonMatch = rawText.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  if (jsonMatch) {\n    script = JSON.parse(jsonMatch[1].trim());\n  } else {\n    // Find first { to last }\n    const start = rawText.indexOf('{');\n    const end = rawText.lastIndexOf('}');\n    if (start !== -1 && end !== -1) {\n      script = JSON.parse(rawText.substring(start, end + 1));\n    } else {\n      throw new Error('Cannot parse Claude response as JSON: ' + rawText.substring(0, 200));\n    }\n  }\n}\n\nif (!script.scenes || !Array.isArray(script.scenes)) {\n  throw new Error('Script missing scenes array');\n}\n\n// Number scenes\nscript.scenes = script.scenes.map((scene, i) => ({\n  ...scene,\n  scene_number: i + 1,\n  jobId: prevData.jobId\n}));\n\nreturn [{\n  json: {\n    ...prevData,\n    videoTitle: script.title,\n    videoDescription: script.description,\n    videoTags: script.tags,\n    scenes: script.scenes,\n    totalScenes: script.scenes.length\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Process Scenes",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1400, 300],
+      "parameters": {
+        "batchSize": 1,
+        "options": {
+          "reset": false
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "ElevenLabs TTS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1620, 180],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "={{ $env.ELEVENLABS_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.scenes[$json.scenes.findIndex(s => s.scene_number === ($('Process Scenes').context.currentRunIndex + 1))]?.narration || $json.narration || '') }},\n  \"model_id\": \"eleven_multilingual_v2\",\n  \"voice_settings\": {\n    \"stability\": 0.75,\n    \"similarity_boost\": 0.75,\n    \"style\": 0.5,\n    \"use_speaker_boost\": true\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Flux Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1620, 420],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/black-forest-labs/flux-schnell/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token {{ $env.REPLICATE_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": {{ JSON.stringify($json.image_prompt || $json.scenes?.[$('Process Scenes').context.currentRunIndex]?.image_prompt || '') }},\n    \"num_inference_steps\": 4,\n    \"aspect_ratio\": \"16:9\",\n    \"output_format\": \"jpg\",\n    \"output_quality\": 90\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Poll Replicate",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1840, 420],
+      "parameters": {
+        "unit": "seconds",
+        "amount": 5
+      },
+      "webhookId": "poll-replicate-wait"
+    },
+    {
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2060, 420],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.output && Array.isArray($json.output) ? $json.output[0] : $json.output }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Save Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2280, 300],
+      "parameters": {
+        "jsCode": "const sceneData = $('Process Scenes').item.json;\nconst ttsData = $('ElevenLabs TTS').item.json;\nconst imageData = $('Download Image').item.json;\n\nconst sceneIdx = $('Process Scenes').context.currentRunIndex;\nconst jobId = sceneData.jobId || 'unknown_job';\nconst sceneNum = String(sceneIdx + 1).padStart(3, '0');\n\nconst mediaBase = process.env.MEDIA_DIR || '/data/media';\nconst audioPath = `${mediaBase}/${jobId}/audio/scene_${sceneNum}.mp3`;\nconst imagePath = `${mediaBase}/${jobId}/images/scene_${sceneNum}.jpg`;\nconst videoPath = `${mediaBase}/${jobId}/scenes/scene_${sceneNum}.mp4`;\n\nreturn [{\n  json: {\n    jobId,\n    sceneNumber: sceneIdx + 1,\n    sceneData,\n    audioPath,\n    imagePath,\n    videoPath,\n    audioReady: !!ttsData,\n    imageReady: !!imageData\n  }\n}];"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "FFmpeg Scene",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2500, 300],
+      "parameters": {
+        "command": "=#!/bin/bash\nset -e\nJOB_ID={{ $json.jobId }}\nSCENE_NUM=$(printf \"%03d\" {{ $json.sceneNumber }})\nMEDIA_DIR=${MEDIA_DIR:-/data/media}\n\n# Ensure directories exist\nmkdir -p \"$MEDIA_DIR/$JOB_ID/scenes\"\n\nAUDIO=\"{{ $json.audioPath }}\"\nIMAGE=\"{{ $json.imagePath }}\"\nOUTPUT=\"{{ $json.videoPath }}\"\n\n# Get audio duration\nDURATION=$(ffprobe -i \"$AUDIO\" -show_entries format=duration -v quiet -of csv=p=0 2>/dev/null || echo 10)\n\n# Render scene with Ken Burns effect\nffmpeg -y \\\n  -loop 1 -i \"$IMAGE\" \\\n  -i \"$AUDIO\" \\\n  -filter_complex \"\n    [0:v]scale=1920:1080:force_original_aspect_ratio=increase,\n    crop=1920:1080,\n    zoompan=z='if(lte(zoom,1.0),1.0,zoom-0.002)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${DURATION}*25:s=1920x1080:fps=25,\n    setpts=PTS-STARTPTS[v]\n  \" \\\n  -map \"[v]\" -map 1:a \\\n  -c:v libx264 -preset fast -crf 23 \\\n  -c:a aac -b:a 192k \\\n  -shortest \\\n  -t \"$DURATION\" \\\n  \"$OUTPUT\"\n\necho \"Scene rendered: $OUTPUT\""
+      }
+    },
+    {
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "Collect Scenes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [2720, 300],
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1b2c3d4-0015-4000-8000-000000000015",
+      "name": "FFmpeg Final",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2940, 300],
+      "parameters": {
+        "command": "=#!/bin/bash\nset -e\nJOB_ID={{ $json.jobId }}\nMEDIA_DIR=${MEDIA_DIR:-/data/media}\nOUTPUT_DIR=\"$MEDIA_DIR/$JOB_ID\"\n\nmkdir -p \"$OUTPUT_DIR/output\"\n\n# Build concat list\nCONCAT_FILE=\"$OUTPUT_DIR/concat.txt\"\nrm -f \"$CONCAT_FILE\"\n\nls \"$OUTPUT_DIR/scenes/\"*.mp4 | sort | while read f; do\n  echo \"file '$f'\" >> \"$CONCAT_FILE\"\ndone\n\nFINAL_VIDEO=\"$OUTPUT_DIR/output/final_{{ $json.jobId }}.mp4\"\n\n# Concat all scenes\nffmpeg -y \\\n  -f concat -safe 0 -i \"$CONCAT_FILE\" \\\n  -c:v libx264 -preset fast -crf 21 \\\n  -c:a aac -b:a 192k \\\n  -movflags +faststart \\\n  \"$FINAL_VIDEO\"\n\n# Generate thumbnail at 3s\nTHUMBNAIL=\"$OUTPUT_DIR/output/thumbnail_{{ $json.jobId }}.jpg\"\nffmpeg -y -ss 3 -i \"$FINAL_VIDEO\" -vframes 1 -q:v 2 \"$THUMBNAIL\"\n\necho \"Final video: $FINAL_VIDEO\"\necho \"Thumbnail: $THUMBNAIL\""
+      }
+    },
+    {
+      "id": "a1b2c3d4-0016-4000-8000-000000000016",
+      "name": "YouTube Upload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3160, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status",
+        "authentication": "oAuth2",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"snippet\": {\n    \"title\": {{ JSON.stringify($('Parse Script').item.json.videoTitle || 'AI Video Bot - Lịch Sử VN') }},\n    \"description\": {{ JSON.stringify($('Parse Script').item.json.videoDescription || '') }},\n    \"tags\": {{ JSON.stringify($('Parse Script').item.json.videoTags || []) }},\n    \"categoryId\": \"27\",\n    \"defaultLanguage\": \"vi\",\n    \"defaultAudioLanguage\": \"vi\"\n  },\n  \"status\": {\n    \"privacyStatus\": \"public\",\n    \"selfDeclaredMadeForKids\": false\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "oAuth2Api": {
+          "id": "youtubeOAuth2",
+          "name": "YouTube OAuth2"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0017-4000-8000-000000000017",
+      "name": "Notify Done",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [3380, 300],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=✅ *Video AI hoàn thành!*\n\n📹 *Tiêu đề:* {{ $('Parse Script').item.json.videoTitle }}\n🎬 *Chủ đề:* {{ $('Pick Topic').item.json.displayName }}\n📊 *Số cảnh:* {{ $('Parse Script').item.json.totalScenes }}\n🔗 *YouTube:* https://youtube.com/watch?v={{ $('YouTube Upload').item.json.id }}\n\n⏰ *Hoàn thành lúc:* {{ new Date().toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'}) }}",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "disable_web_page_preview": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramBot",
+          "name": "Telegram Bot"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0018-4000-8000-000000000018",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [80, 540],
+      "parameters": {}
+    },
+    {
+      "id": "a1b2c3d4-0019-4000-8000-000000000019",
+      "name": "Telegram Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [300, 540],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=❌ *Lỗi AI Video Bot!*\n\n🔴 *Workflow:* {{ $json.workflow.name }}\n⚙️ *Node lỗi:* {{ $json.execution.error.node.name }}\n💬 *Thông báo:* {{ $json.execution.error.message }}\n🆔 *Execution ID:* {{ $json.execution.id }}\n\n⏰ *Thời gian:* {{ new Date().toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'}) }}\n\n👉 Kiểm tra n8n: http://localhost:5678",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramBot",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pick Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Topic": {
+      "main": [
+        [
+          {
+            "node": "Fetch Wikipedia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Wikipedia": {
+      "main": [
+        [
+          {
+            "node": "Prepare Claude Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Claude Prompt": {
+      "main": [
+        [
+          {
+            "node": "Claude API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API": {
+      "main": [
+        [
+          {
+            "node": "Parse Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Script": {
+      "main": [
+        [
+          {
+            "node": "Process Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Scenes": {
+      "main": [
+        [
+          {
+            "node": "ElevenLabs TTS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Flux Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flux Image": {
+      "main": [
+        [
+          {
+            "node": "Poll Replicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Replicate": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Save Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevenLabs TTS": {
+      "main": [
+        [
+          {
+            "node": "Save Files",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Save Files": {
+      "main": [
+        [
+          {
+            "node": "FFmpeg Scene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg Scene": {
+      "main": [
+        [
+          {
+            "node": "Collect Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Scenes": {
+      "main": [
+        [
+          {
+            "node": "Process Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FFmpeg Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg Final": {
+      "main": [
+        [
+          {
+            "node": "YouTube Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube Upload": {
+      "main": [
+        [
+          {
+            "node": "Notify Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Telegram Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "ai-video-bot-instance"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "triggerCount": 1,
+  "tags": [
+    {
+      "id": "tag-ai-video-bot",
+      "name": "ai-video-bot",
+      "createdAt": "2026-11-22T00:00:00.000Z",
+      "updatedAt": "2026-11-22T00:00:00.000Z"
+    }
+  ]
+}
