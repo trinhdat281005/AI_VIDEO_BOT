@@ -184,6 +184,19 @@ class WikiContentFetcher:
         search_data = resp.json()
         hits = search_data.get("query", {}).get("search", [])
         if not hits:
+            import unicodedata
+            clean_t = topic.replace("Đ", "D").replace("đ", "d")
+            ascii_topic = unicodedata.normalize("NFKD", clean_t).encode("ascii", "ignore").decode("ascii").strip()
+            if ascii_topic and ascii_topic.lower() != topic.lower():
+                try:
+                    search_params["srsearch"] = ascii_topic
+                    resp_ascii = self._session.get(
+                        self.WIKIMEDIA_COMMONS_API, params=search_params, timeout=self.timeout
+                    )
+                    hits = resp_ascii.json().get("query", {}).get("search", [])
+                except requests.RequestException:
+                    hits = []
+        if not hits:
             logger.warning("Không tìm thấy ảnh nào trên Commons cho '%s'", topic)
             return []
 
@@ -200,6 +213,7 @@ class WikiContentFetcher:
                 "titles": "|".join(chunk),
                 "prop": "imageinfo",
                 "iiprop": "url|size|mime",
+                "iiurlwidth": "1280",
                 "format": "json",
                 "utf8": "1",
             }
@@ -225,10 +239,10 @@ class WikiContentFetcher:
                 images.append(
                     WikiImage(
                         title=page_data.get("title", ""),
-                        url=info.get("url", ""),
+                        url=info.get("thumburl") or info.get("url", ""),
                         description_url=info.get("descriptionurl", ""),
-                        width=info.get("width"),
-                        height=info.get("height"),
+                        width=info.get("thumbwidth") or info.get("width"),
+                        height=info.get("thumbheight") or info.get("height"),
                         mime=mime,
                     )
                 )
@@ -241,6 +255,53 @@ class WikiContentFetcher:
 
         logger.info("Collected %d images for '%s'", len(images), topic)
         return images
+
+    def search_wikipedia_pageimages(
+        self, query: str, language: str = "vi", limit: int = 8
+    ) -> list:
+        """
+        Tìm ảnh trực tiếp từ các bài Wikipedia liên quan đến *query* (prop=pageimages, 1280px).
+        Rất ổn định và bám sát ngữ cảnh tiếng Việt từng cảnh quay.
+        """
+        api_url = self.WIKIPEDIA_API_BASE.format(lang=language)
+        params = {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": query,
+            "gsrlimit": str(min(max(limit * 2, 8), 20)),
+            "prop": "pageimages",
+            "piprop": "thumbnail",
+            "pithumbsize": "1280",
+            "format": "json",
+            "utf8": "1",
+        }
+        try:
+            resp = self._session.get(api_url, params=params, timeout=self.timeout)
+            resp.raise_for_status()
+        except requests.RequestException as exc:
+            logger.warning("Lỗi search_wikipedia_pageimages(%s): %s", query, exc)
+            return []
+
+        pages = resp.json().get("query", {}).get("pages", {})
+        results: list = []
+        for page_data in sorted(pages.values(), key=lambda x: x.get("index", 999)):
+            thumb = page_data.get("thumbnail") or {}
+            src = thumb.get("source", "")
+            if not src:
+                continue
+            results.append(
+                WikiImage(
+                    title=page_data.get("title", query),
+                    url=src,
+                    description_url="",
+                    width=thumb.get("width"),
+                    height=thumb.get("height"),
+                    mime="image/jpeg",
+                )
+            )
+            if len(results) >= limit:
+                break
+        return results
 
     def fetch_full(
         self, topic: str, language: str = "vi", image_limit: int = 5

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+.venv/
+venv/
+
+# Environment & Secrets
+.env
+n8n/credentials/*.json
+n8n/credentials/*.pkl
+
+# Node / Remotion
+renderer/node_modules/
+renderer/public/jobs/
+renderer/out/
+
+# Generated Media & Temp Outputs
+media/
+logs/
+templates/music/*.wav
+templates/music/*.mp3
+templates/sfx/*.wav
+*.mp4
+*.mp3
+
+# OS / IDE
+.DS_Store
+Thumbs.db

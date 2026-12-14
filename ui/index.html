@@ -3,478 +3,904 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sử Ký AI (HistoriX) — Xưởng Sáng Tạo Video Lịch Sử Tự Động 100%</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Sử Ký AI Studio v3.0 — Cấu Hình Video & AI Co-Pilot</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              gold: '#f59e0b',
-              red: '#dc2626',
-              dark: '#0a0e17',
-              card: '#121824',
-              border: '#1f293d'
-            }
-          }
-        }
-      }
-    }
-  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0a0e17; }
-    ::-webkit-scrollbar-thumb { background: #1f293d; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: #070a12; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    @keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
-    .animate-pulse-glow { animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    input[type="range"] { accent-color: #f59e0b; }
   </style>
 </head>
-<body class="bg-[#080c14] text-gray-200 font-sans min-h-screen flex flex-col md:flex-row antialiased selection:bg-amber-500 selection:text-black">
+<body class="bg-[#070a12] text-gray-200 font-sans h-screen overflow-hidden flex flex-col lg:flex-row antialiased selection:bg-amber-500 selection:text-black">
 
-  <!-- ================= SIDEBAR ================= -->
-  <aside class="w-full md:w-64 bg-[#0d121d] border-r border-[#192235] flex flex-col justify-between p-4 shrink-0">
-    <div>
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-3 px-2 py-4 mb-6 border-b border-[#192235]">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-amber-500 to-yellow-400 flex items-center justify-center font-black text-white text-xl shadow-lg shadow-amber-500/20">
-          <i class="fa-solid fa-dragon text-sm"></i>
+  <!-- ================= 1. LEFT SIDEBAR (PRESETS & VIDEO MẪU) ================= -->
+  <aside class="w-full lg:w-64 bg-[#0b101b] border-r border-[#182133] flex flex-col justify-between p-4 shrink-0 overflow-y-auto">
+    <div class="space-y-5">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 pb-4 border-b border-[#182133]">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-amber-500 to-yellow-400 flex items-center justify-center text-white shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-dragon"></i>
         </div>
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1">
-            SỬ KÝ<span class="text-amber-400 text-2xl leading-none">.</span>AI
-          </h1>
-          <p class="text-[9px] text-amber-500/80 tracking-widest uppercase font-bold">HistoriX Studio Pro</p>
+          <h1 class="text-lg font-extrabold text-white tracking-tight">SỬ KÝ<span class="text-amber-400">.</span>AI</h1>
+          <p class="text-[9px] text-amber-400/90 uppercase tracking-widest font-bold">Studio v3.0 • Modular</p>
         </div>
       </div>
 
-      <!-- Navigation Menu -->
-      <div class="space-y-6">
-        <div>
-          <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 mb-2">Xưởng Sáng Tạo</p>
-          <nav class="space-y-1">
-            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-transparent text-amber-400 font-medium text-sm border-l-2 border-amber-500">
-              <i class="fa-solid fa-scroll w-5 text-amber-400"></i>
-              Biên Soạn Sử Thi
-            </a>
-            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium text-sm transition">
-              <i class="fa-solid fa-microphone-lines w-5"></i>
-              Giọng Đọc Truyền Cảm
-            </a>
-            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium text-sm transition">
-              <i class="fa-solid fa-wand-magic-sparkles w-5"></i>
-              Tạo Ảnh Phong Cách
-            </a>
-          </nav>
+      <!-- 1-Click Presets -->
+      <div>
+        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Preset 1-Click</p>
+        <div class="space-y-1.5 text-xs">
+          <button onclick="applyPreset('tiktok_capcut')" class="w-full text-left px-3 py-2 rounded-xl bg-[#111827] hover:bg-amber-500/15 border border-[#1f293d] hover:border-amber-500/40 transition flex items-center justify-between">
+            <span>🔥 TikTok Giật Beat (9:16)</span>
+            <i class="fa-solid fa-bolt text-amber-400 text-[10px]"></i>
+          </button>
+          <button onclick="applyPreset('epic_history')" class="w-full text-left px-3 py-2 rounded-xl bg-[#111827] hover:bg-amber-500/15 border border-[#1f293d] hover:border-amber-500/40 transition flex items-center justify-between">
+            <span>🐉 Sử Thi Hùng Tráng (16:9)</span>
+            <i class="fa-solid fa-crown text-amber-400 text-[10px]"></i>
+          </button>
+          <button onclick="applyPreset('dark_mystery')" class="w-full text-left px-3 py-2 rounded-xl bg-[#111827] hover:bg-amber-500/15 border border-[#1f293d] hover:border-amber-500/40 transition flex items-center justify-between">
+            <span>🕵️ Hồ Sơ Bí Ẩn (Vintage)</span>
+            <i class="fa-solid fa-film text-amber-400 text-[10px]"></i>
+          </button>
         </div>
+      </div>
 
-        <div>
-          <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 mb-2">Hệ Thống & Tích Hợp</p>
-          <nav class="space-y-1">
-            <button onclick="openApiModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium text-sm transition text-left">
-              <i class="fa-solid fa-sliders w-5"></i>
-              Tài Khoản & API Keys
-            </button>
-            <a href="http://localhost:5678" target="_blank" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium text-sm transition">
-              <i class="fa-solid fa-diagram-project w-5"></i>
-              n8n Flow Tự Động
-              <span class="ml-auto text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-mono font-bold">:5678</span>
-            </a>
-          </nav>
-        </div>
+      <!-- Reference Video Analyzer -->
+      <div class="bg-[#101726] border border-[#1e2940] rounded-xl p-3 space-y-2">
+        <p class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Học Theo Video Mẫu
+        </p>
+        <p class="text-[11px] text-gray-400 leading-relaxed">
+          Tải lên 1 video mẫu (.mp4) để hệ thống đo nhịp cắt, tỷ lệ khung hình & tự điền vào bảng cấu hình.
+        </p>
+        <label class="block w-full cursor-pointer text-center py-2 px-3 rounded-lg bg-[#090d16] hover:bg-[#141d30] border border-dashed border-amber-500/40 text-xs text-amber-300 font-semibold transition">
+          <i class="fa-solid fa-upload mr-1"></i> Chọn Video Mẫu (.mp4)
+          <input type="file" id="refVideoInput" accept="video/*" class="hidden" onchange="uploadReferenceVideo(this)">
+        </label>
+        <div id="refStatus" class="hidden text-[10px] text-emerald-400 leading-snug"></div>
+      </div>
+
+      <!-- System Links -->
+      <div class="space-y-1 text-xs">
+        <button onclick="openApiModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800/50 transition text-left">
+          <i class="fa-solid fa-key w-4"></i> Tài khoản & API Keys
+        </button>
+        <a href="http://localhost:5678" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800/50 transition">
+          <i class="fa-solid fa-diagram-project w-4"></i> n8n Automation
+          <span class="ml-auto text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-mono">:5678</span>
+        </a>
       </div>
     </div>
 
-    <!-- Bottom info -->
-    <div class="border-t border-[#192235] pt-4 space-y-2">
-      <div class="bg-[#121824] p-3 rounded-xl border border-gray-800 text-[11px] text-gray-400 space-y-1">
-        <div class="flex items-center justify-between text-gray-300 font-semibold">
-          <span>Engine Đồ Họa:</span>
-          <span class="text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-circle text-[7px]"></i> FFmpeg 9.0</span>
-        </div>
-        <div class="flex items-center justify-between text-gray-300 font-semibold">
-          <span>Giọng Đọc:</span>
-          <span class="text-amber-400">Nam Minh / Hoài My</span>
-        </div>
-      </div>
-      <p class="text-[10px] text-gray-500 text-center">HistoriX AI © 2026 — Sáng tạo video 100% tự động</p>
+    <!-- Status Badges -->
+    <div class="bg-[#101726] p-3 rounded-xl border border-[#1b253a] text-[10px] text-gray-400 space-y-1 mt-4">
+      <div class="flex justify-between"><span>Engine:</span><b id="badgeRemotion" class="text-emerald-400">Remotion v3</b></div>
+      <div class="flex justify-between"><span>Director:</span><b id="badgeClaude" class="text-amber-400">Smart</b></div>
+      <div class="flex justify-between"><span>Visuals:</span><b id="badgeFlux" class="text-gray-300">Wikimedia</b></div>
     </div>
   </aside>
 
-  <!-- ================= MAIN CONTENT ================= -->
-  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
-    
-    <!-- Top Status Header (Omnie Banner) -->
-    <div id="taskQueueBar" class="bg-[#0f1523] border-b border-[#192235] px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-3">
-        <div class="relative flex items-center justify-center">
-          <div class="w-3 h-3 bg-amber-500 rounded-full animate-ping absolute opacity-75"></div>
-          <div class="w-2.5 h-2.5 bg-amber-500 rounded-full"></div>
+  <!-- ================= 2. CENTER WORKSPACE (CONFIG INPUTS + PREVIEW) ================= -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto bg-[#070a12]">
+
+    <!-- Top Generate Bar -->
+    <div class="p-4 pb-2 border-b border-[#161f32] bg-[#0b101b]/80 sticky top-0 z-20 backdrop-blur-md">
+      <div class="flex flex-col md:flex-row gap-2.5 items-center">
+        <div class="relative flex-1 w-full">
+          <i class="fa-solid fa-feather-pointed absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500"></i>
+          <input
+            type="text"
+            id="cfgTopic"
+            value="Đinh Tiên Hoàng"
+            oninput="syncFromInputs()"
+            placeholder="Nhập chủ đề (VD: Đinh Tiên Hoàng, Trận Bạch Đằng, Lý Thường Kiệt...)"
+            class="w-full pl-10 pr-4 py-2.5 bg-[#090d16] border border-[#22304b] rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+          >
         </div>
-        <span class="font-bold text-gray-200" id="taskStatusText">Hệ thống Sử Ký AI đã sẵn sàng hoạt động</span>
-        <span class="text-gray-600">|</span>
-        <span class="text-gray-400 truncate max-w-xl" id="taskSubText">Tích hợp Wikipedia + Claude AI + Edge-TTS + FFmpeg Ken Burns Render</span>
+        <button
+          id="btnStart"
+          onclick="startGeneration()"
+          class="w-full md:w-auto px-5 py-2.5 bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-95 whitespace-nowrap"
+        >
+          <i class="fa-solid fa-play"></i> Dựng Video Theo Cấu Hình
+        </button>
       </div>
-      <div class="flex items-center gap-4 text-gray-400 shrink-0">
-        <span class="flex items-center gap-1.5 bg-emerald-950/60 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-800/50 text-[11px]">
-          <i class="fa-solid fa-bolt text-[9px]"></i> Pipeline: Online
-        </span>
+
+      <!-- Progress Tracker -->
+      <div id="detailedProgress" class="hidden mt-3 pt-2.5 border-t border-[#182236] space-y-1.5 text-xs">
+        <div class="flex justify-between items-center">
+          <span id="currentStepName" class="text-amber-400 font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-notch animate-spin"></i> Đang khởi tạo...
+          </span>
+          <span id="currentProgressPct" class="font-mono font-bold text-amber-400">0%</span>
+        </div>
+        <div class="w-full bg-[#070a12] rounded-full h-1.5 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+        <p id="taskSubText" class="text-[11px] text-gray-400"></p>
       </div>
     </div>
 
-    <!-- Quick Action / Generate Panel -->
-    <div class="p-6 pb-2">
-      <div class="bg-gradient-to-r from-[#101726] via-[#141d30] to-[#101726] border border-[#202c44] rounded-2xl p-5 shadow-2xl relative overflow-hidden">
-        <div class="absolute -right-8 -top-8 w-40 h-40 bg-amber-500/5 rounded-full blur-2xl pointer-events-none"></div>
+    <!-- Modular Configurator Panel (5 Tabs) -->
+    <div class="p-4 pb-2">
+      <div class="bg-[#0d1320] border border-[#1c263b] rounded-2xl overflow-hidden shadow-xl">
+        <!-- Config Tabs Header -->
+        <div class="flex items-center gap-1 bg-[#090e18] px-3 pt-2.5 border-b border-[#1c263b] overflow-x-auto text-xs font-semibold">
+          <button onclick="switchCfgTab('rhythm')" id="cfgTabBtn-rhythm" class="px-3.5 py-2 rounded-t-xl bg-[#0d1320] text-amber-400 border-t border-x border-[#1c263b] whitespace-nowrap">
+            ⚡ Nhịp & Giật CapCut
+          </button>
+          <button onclick="switchCfgTab('content')" id="cfgTabBtn-content" class="px-3.5 py-2 rounded-t-xl text-gray-400 hover:text-white whitespace-nowrap">
+            📦 Khung & Kịch bản
+          </button>
+          <button onclick="switchCfgTab('color')" id="cfgTabBtn-color" class="px-3.5 py-2 rounded-t-xl text-gray-400 hover:text-white whitespace-nowrap">
+            🎨 Màu sắc & Hạt VFX
+          </button>
+          <button onclick="switchCfgTab('audio')" id="cfgTabBtn-audio" class="px-3.5 py-2 rounded-t-xl text-gray-400 hover:text-white whitespace-nowrap">
+            🎙️ Âm thanh & SFX
+          </button>
+          <button onclick="switchCfgTab('typo')" id="cfgTabBtn-typo" class="px-3.5 py-2 rounded-t-xl text-gray-400 hover:text-white whitespace-nowrap">
+            💬 Phụ đề & Chữ động
+          </button>
+        </div>
 
-        <div class="flex flex-col md:flex-row items-center gap-4 relative z-10">
-          <div class="relative flex-1 w-full">
-            <i class="fa-solid fa-feather-pointed absolute left-4 top-1/2 -translate-y-1/2 text-amber-500/70"></i>
-            <input 
-              type="text" 
-              id="topicInput" 
-              placeholder="Nhập nhân vật hoặc sự kiện lịch sử (Ví dụ: Đinh Tiên Hoàng, Trần Hưng Đạo, Trận Bạch Đằng...)"
-              value="Đinh Tiên Hoàng"
-              class="w-full pl-11 pr-4 py-3 bg-[#0a0e18] border border-[#22304b] rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition shadow-inner"
-            >
+        <!-- Tab 1: Rhythm & CapCut Shake/Glitch -->
+        <div id="cfgTab-rhythm" class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Chế độ nhịp dựng</label>
+              <select id="cfgPacing" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="beat_sync">Beat Sync (Theo nhịp nhạc)</option>
+                <option value="fast_cuts">Nhanh dồn dập (TikTok)</option>
+                <option value="balanced">Cân bằng (YouTube)</option>
+                <option value="cinematic_slow">Chậm rãi điện ảnh</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold mb-1">
+                <span>Nhịp BPM</span>
+                <span id="lblBpm" class="text-amber-400 font-mono">124 BPM</span>
+              </div>
+              <input type="range" id="cfgBpm" min="70" max="170" value="124" oninput="syncFromInputs()" class="w-full">
+            </div>
           </div>
-          <div class="flex items-center gap-3 w-full md:w-auto">
-            <select id="voiceSelect" class="bg-[#0a0e18] border border-[#22304b] rounded-xl px-3 py-3 text-xs text-gray-200 focus:outline-none focus:border-amber-500">
-              <option value="vi-VN-NamMinhNeural">Giọng Nam (Nam Minh - Hùng tráng)</option>
-              <option value="vi-VN-HoaiMyNeural">Giọng Nữ (Hoài My - Truyền cảm)</option>
-            </select>
-            <select id="sceneCount" class="bg-[#0a0e18] border border-[#22304b] rounded-xl px-3 py-3 text-xs text-gray-200 focus:outline-none focus:border-amber-500">
-              <option value="3" selected>3 cảnh (Test nhanh ~30s)</option>
-              <option value="6">6 cảnh (Chuẩn ~1p)</option>
-              <option value="10">10 cảnh (Sử thi ~3p)</option>
-            </select>
-            <button 
-              id="btnStart"
-              onclick="startGeneration()" 
-              class="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/20 transition active:scale-95 whitespace-nowrap"
-            >
-              <i class="fa-solid fa-play"></i>
-              Tạo Video Tự Động
-            </button>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Hiệu ứng giật / rung máy</label>
+              <select id="cfgShake" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="beat_shake">Giật mạnh theo Beat (CapCut)</option>
+                <option value="impact_hit">Giật mạnh đầu cảnh (Impact)</option>
+                <option value="micro_handheld">Rung cầm tay nhẹ</option>
+                <option value="none">Không rung (Tĩnh mượt)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold mb-1">
+                <span>Độ nảy Beat Pump</span>
+                <span id="lblPump" class="text-amber-400 font-mono">55%</span>
+              </div>
+              <input type="range" id="cfgBeatPump" min="0" max="100" value="55" oninput="syncFromInputs()" class="w-full">
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-[10px] text-gray-400 uppercase font-bold">Hiệu ứng đặc biệt (VFX)</label>
+            <label class="flex items-center gap-2 cursor-pointer bg-[#080c15] px-3 py-2 rounded-lg border border-[#1d2940]">
+              <input type="checkbox" id="cfgFlashCut" checked onchange="syncFromInputs()" class="accent-amber-500">
+              <span>⚡ Flash Cut (Chớp sáng khi cắt cảnh)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer bg-[#080c15] px-3 py-2 rounded-lg border border-[#1d2940]">
+              <input type="checkbox" id="cfgGlitchRgb" onchange="syncFromInputs()" class="accent-amber-500">
+              <span>📺 RGB Glitch (Tách màu giật nhiễu)</span>
+            </label>
           </div>
         </div>
 
-        <!-- Progress detail tracker -->
-        <div id="detailedProgress" class="hidden mt-4 pt-4 border-t border-[#1d273c] space-y-2 text-xs">
-          <div class="flex justify-between items-center text-gray-400">
-            <span id="currentStepName" class="font-medium text-amber-400 flex items-center gap-2">
-              <i class="fa-solid fa-circle-notch animate-spin text-xs"></i> Đang khởi tạo luồng xử lý...
-            </span>
-            <span id="currentProgressPct" class="font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">0%</span>
+        <!-- Tab 2: Content & Aspect Ratio -->
+        <div id="cfgTab-content" class="p-4 hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Tỷ lệ khung hình</label>
+              <select id="cfgAspect" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="16:9">16:9 Ngang (YouTube 1920×1080)</option>
+                <option value="9:16">9:16 Dọc (TikTok / Shorts 1080×1920)</option>
+                <option value="1:1">1:1 Vuông (Facebook 1080×1080)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold mb-1">
+                <span>Số phân cảnh</span>
+                <span id="lblScenes" class="text-amber-400 font-mono">4 cảnh</span>
+              </div>
+              <input type="range" id="cfgScenes" min="2" max="12" value="4" oninput="syncFromInputs()" class="w-full">
+            </div>
           </div>
-          <div class="w-full bg-[#0a0e18] rounded-full h-2 overflow-hidden p-0.5 border border-[#1e2a42]">
-            <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-full rounded-full transition-all duration-300 shadow-sm" style="width: 5%"></div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Nguồn nội dung</label>
+              <select id="cfgSourceType" onchange="toggleCustomScript(); syncFromInputs();" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="wikipedia">Tự lấy từ Wikipedia + Wikimedia</option>
+                <option value="custom">Tự dán kịch bản / văn bản của tôi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Nguồn hình ảnh theo cảnh</label>
+              <select id="cfgVisualSource" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="auto">Thông minh (AI theo mô tả + Ảnh khớp từng cảnh)</option>
+                <option value="wikimedia">Tìm ảnh khớp nội dung từng cảnh (Nhanh)</option>
+                <option value="ai_free">Vẽ AI theo mô tả cảnh (Cần Token HF/Replicate)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Công nghệ Render</label>
+              <select id="cfgEngine" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="remotion">Remotion Pro (Motion + CapCut VFX)</option>
+                <option value="ffmpeg">FFmpeg Nhanh</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Kịch bản tùy chỉnh (nếu chọn tự dán)</label>
+            <textarea id="cfgCustomScript" rows="4" oninput="syncFromInputs()" placeholder="Dán nội dung câu chuyện của bạn vào đây (mỗi câu cách nhau dấu chấm)..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white text-xs"></textarea>
+          </div>
+        </div>
+
+        <!-- Tab 3: Color Grading, Art Style & Particles -->
+        <div id="cfgTab-color" class="p-4 hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">🎨 Phong cách thiết kế ảnh (Art Style)</label>
+              <select id="cfgArtStyle" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-amber-500/40 rounded-lg px-2.5 py-2 text-amber-300 font-semibold">
+                <option value="epic_oil_painting">🖌️ Tranh Sơn Dầu Sử Thi (Đậm Vàng/Tối)</option>
+                <option value="dark_ink_wash">🖋️ Thủy Mặc & Khắc Gỗ Á Đông</option>
+                <option value="comic_historical">💥 Truyện Tranh Sử Việt (Nét Mực)</option>
+                <option value="archival_sepia">🎞️ Phim Tư Liệu Lịch Sử Cổ (Sepia)</option>
+                <option value="cinematic_3d">🎬 Điện Ảnh 3D (Teal & Amber)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Bảng màu HUD & Khung</label>
+              <select id="cfgTheme" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="imperial_gold">🟡 Vàng Hoàng Kim (Sử Thi)</option>
+                <option value="crimson_battle">🔴 Đỏ Huyết Chiến (Hào Hùng)</option>
+                <option value="ancient_jade">🟢 Ngọc Cổ Đại (Bí Ẩn)</option>
+                <option value="cyber_neon">🔵 Cyber Neon (Hiện Đại)</option>
+                <option value="film_vintage">🟤 Phim Nhựa Vintage</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Hiệu ứng hạt môi trường</label>
+              <select id="cfgParticles" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="gold_dust">✨ Bụi vàng bay lơ lửng</option>
+                <option value="fire_embers">🔥 Tàn lửa chiến trận</option>
+                <option value="light_sweep">🌟 Vệt ánh sáng quét ngang</option>
+                <option value="film_grain">🎞️ Nhiễu hạt phim cổ (Film Grain)</option>
+                <option value="none">Tắt hạt hiệu ứng</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold"><span>Contrast</span><span id="lblContrast" class="text-amber-400">1.12</span></div>
+              <input type="range" id="cfgContrast" min="80" max="150" value="112" oninput="syncFromInputs()" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold"><span>Saturation</span><span id="lblSat" class="text-amber-400">1.16</span></div>
+              <input type="range" id="cfgSat" min="50" max="160" value="116" oninput="syncFromInputs()" class="w-full">
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Nhân vật / Bối cảnh xuyên suốt</label>
+              <input type="text" id="cfgCharAnchor" oninput="syncFromInputs()" placeholder="VD: Vietnamese king in golden armor, 10th century" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-1.5 text-white text-xs">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold"><span>Brightness</span><span id="lblBright" class="text-amber-400">0.92</span></div>
+              <input type="range" id="cfgBright" min="60" max="125" value="92" oninput="syncFromInputs()" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold"><span>Vignette tối viền</span><span id="lblVig" class="text-amber-400">65%</span></div>
+              <input type="range" id="cfgVig" min="0" max="100" value="65" oninput="syncFromInputs()" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Audio & SFX -->
+        <div id="cfgTab-audio" class="p-4 hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold mb-1">
+                <span>Tốc độ giọng đọc</span>
+                <span id="lblSpeed" class="text-amber-400 font-mono">1.05x</span>
+              </div>
+              <input type="range" id="cfgSpeed" min="85" max="135" value="105" oninput="syncFromInputs()" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-gray-400 uppercase font-bold mb-1">
+                <span>Âm lượng nhạc nền</span>
+                <span id="lblBgmVol" class="text-amber-400 font-mono">18%</span>
+              </div>
+              <input type="range" id="cfgBgmVol" min="0" max="50" value="18" oninput="syncFromInputs()" class="w-full">
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Nhạc nền (BGM Preset)</label>
+              <select id="cfgBgm" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="epic_ambient">Sử Thi Hùng Tráng (Ambient)</option>
+                <option value="dramatic_pulse">Kịch Tính Nhịp Trống (110 BPM)</option>
+                <option value="phonk_epic">Beat Giật Phonk (128 BPM)</option>
+                <option value="custom">Nhạc riêng đã upload</option>
+                <option value="none">Không dùng nhạc nền</option>
+              </select>
+            </div>
+            <label class="block cursor-pointer text-center py-1.5 px-3 rounded-lg bg-[#080c15] hover:bg-[#131b2e] border border-dashed border-gray-600 text-gray-300">
+              <i class="fa-solid fa-music mr-1 text-amber-400"></i> Upload Nhạc Nền (.mp3/.wav)
+              <input type="file" accept="audio/*" class="hidden" onchange="uploadBgmFile(this)">
+            </label>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[10px] text-gray-400 uppercase font-bold">Hiệu ứng âm thanh (SFX)</label>
+            <label class="flex items-center gap-2 bg-[#080c15] px-3 py-1.5 rounded-lg border border-[#1d2940]">
+              <input type="checkbox" id="cfgSfxBoom" checked onchange="syncFromInputs()" class="accent-amber-500">
+              <span>🥁 Boom / Trống mở đầu</span>
+            </label>
+            <label class="flex items-center gap-2 bg-[#080c15] px-3 py-1.5 rounded-lg border border-[#1d2940]">
+              <input type="checkbox" id="cfgSfxWhoosh" checked onchange="syncFromInputs()" class="accent-amber-500">
+              <span>💨 Whoosh chuyển cảnh</span>
+            </label>
+            <label class="flex items-center gap-2 bg-[#080c15] px-3 py-1.5 rounded-lg border border-[#1d2940]">
+              <input type="checkbox" id="cfgSfxGlitch" onchange="syncFromInputs()" class="accent-amber-500">
+              <span>⚡ Glitch Zap khi giật</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab 5: Typography & Subtitles -->
+        <div id="cfgTab-typo" class="p-4 hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Kiểu phụ đề</label>
+              <select id="cfgSubStyle" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="capcut_pop">🔥 CapCut Pop (Chữ to nảy từng cụm)</option>
+                <option value="karaoke">🎤 Karaoke (Tô sáng từng chữ)</option>
+                <option value="classic_box">📺 Hộp kính cổ điển</option>
+                <option value="none">Tắt phụ đề</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Animation xuất hiện chữ</label>
+              <select id="cfgTextAnim" onchange="syncFromInputs()" class="w-full bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-2 text-white">
+                <option value="pop_scale">Pop Bounce (Nảy to)</option>
+                <option value="slide_up">Trượt lên mượt</option>
+                <option value="shake_emphasis">Giật nhấn mạnh</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 uppercase font-bold mb-1">Màu chữ nhấn / Từ khóa</label>
+              <div class="flex items-center gap-2 bg-[#080c15] border border-[#22304b] rounded-lg px-2.5 py-1.5">
+                <input type="color" id="cfgHighlightColor" value="#fbbf24" oninput="syncFromInputs()" class="w-8 h-6 bg-transparent border-0 cursor-pointer">
+                <span id="lblHighlightHex" class="font-mono text-gray-300">#fbbf24</span>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 bg-[#080c15] px-3 py-2 rounded-lg border border-[#1d2940] cursor-pointer">
+              <input type="checkbox" id="cfgShowHud" checked onchange="syncFromInputs()" class="accent-amber-500">
+              <span>📊 Hiện thanh HUD Chương + Sóng nhạc</span>
+            </label>
+          </div>
+
+          <div class="bg-[#080c15] border border-[#1d2940] rounded-xl p-3 flex flex-col justify-center">
+            <span class="text-[10px] text-gray-400 uppercase font-bold mb-1">Mẹo hay</span>
+            <p class="text-[11px] text-gray-300 leading-relaxed">
+              Muốn làm video ngắn giật giật như TikTok: chọn <b>CapCut Pop</b> + khung <b>9:16</b> + bật <b>Beat Shake</b> và <b>Flash Cut</b>!
+            </p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="px-6 pt-4 border-b border-[#192235] flex items-center justify-between overflow-x-auto">
-      <div class="flex items-center gap-8 text-sm">
-        <button class="pb-3 text-gray-400 hover:text-gray-200 flex items-center gap-2 transition">
-          <i class="fa-regular fa-file-lines"></i> 1. Kịch bản
-        </button>
-        <button class="pb-3 text-gray-400 hover:text-gray-200 flex items-center gap-2 transition">
-          <i class="fa-solid fa-microphone"></i> 2. Lồng tiếng
-        </button>
-        <button class="pb-3 text-amber-400 font-bold border-b-2 border-amber-500 flex items-center gap-2">
-          <i class="fa-regular fa-image"></i> 3. Phân cảnh & Hình ảnh
-        </button>
-        <button class="pb-3 text-gray-400 hover:text-gray-200 flex items-center gap-2 transition">
-          <i class="fa-solid fa-film"></i> 4. Dựng phim FFmpeg
-        </button>
+    <!-- Output Preview Tabs -->
+    <div class="px-4 pt-2 border-b border-[#182133] flex items-center justify-between">
+      <div class="flex items-center gap-6 text-xs font-semibold">
+        <button id="viewBtn-scenes" onclick="switchViewTab('scenes')" class="pb-2.5 text-amber-400 border-b-2 border-amber-500">Phân Cảnh & Preview</button>
+        <button id="viewBtn-script" onclick="switchViewTab('script')" class="pb-2.5 text-gray-400 hover:text-white">Kịch Bản</button>
+        <button id="viewBtn-config" onclick="switchViewTab('config')" class="pb-2.5 text-gray-400 hover:text-white">Config JSON (Sống)</button>
       </div>
-
-      <div class="flex items-center gap-2 text-xs text-gray-400 pb-2 shrink-0">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-        Ken Burns Effect: <b class="text-gray-200">Bật</b>
-      </div>
-    </div>
-
-    <!-- Sub-tabs & Filter Bar -->
-    <div class="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-2 bg-[#0e1422] p-1 rounded-xl border border-[#1b253a] text-xs font-medium">
-        <button class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-400 font-semibold">Ảnh theo lời kể</button>
-        <button class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-gray-200">Nhân vật & Tư liệu</button>
-        <button class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-gray-200">Phong cách hội họa</button>
-        <button onclick="openApiModal()" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-gray-200">Cấu hình API</button>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <span class="text-xs text-gray-400 font-medium" id="statsCount">0/0 cảnh đã tạo</span>
-        <button onclick="renderFinalVideo()" id="btnExport" class="hidden text-xs bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2 rounded-xl transition shadow-lg shadow-emerald-600/20 flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-play"></i> Xem & Tải Video Hoàn Chỉnh
+      <div class="flex items-center gap-3 pb-2">
+        <span id="statsCount" class="text-xs text-gray-400">0/0 cảnh</span>
+        <button onclick="openVideoModal()" id="btnExport" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-lg">
+          <i class="fa-solid fa-play"></i> Xem & Tải Video
         </button>
       </div>
     </div>
 
-    <!-- Title and Action Bar -->
-    <div class="px-6 pb-2">
-      <h2 class="text-lg font-bold text-white flex items-center gap-2">
-        Phân cảnh của câu chuyện
-        <span class="text-xs font-normal text-gray-400">(Tự động ghép ảnh + lồng tiếng MP3 + hiệu ứng chuyển cảnh)</span>
-      </h2>
-    </div>
-
-    <!-- ================= SCENES GRID ================= -->
-    <div class="p-6 pt-2 flex-1">
-      <div id="scenesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- Empty state placeholder -->
-        <div class="col-span-full py-16 text-center border-2 border-dashed border-[#1e2a42] rounded-2xl bg-[#0c111c]/60">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#141b2b] flex items-center justify-center text-amber-500/80 text-2xl border border-gray-800">
-            <i class="fa-solid fa-film"></i>
-          </div>
-          <h3 class="text-base font-bold text-gray-200">Chưa có kịch bản nào được lập</h3>
-          <p class="text-xs text-gray-400 mt-1 max-w-md mx-auto">
-            Nhập tên một nhân vật hoặc giai thoại lịch sử ở trên rồi nhấn <b class="text-amber-400">"Tạo Video Tự Động"</b> để bắt đầu!
-          </p>
+    <!-- View 1: Scenes -->
+    <div id="view-scenes" class="p-4 flex-1">
+      <div id="scenesContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <div class="col-span-full py-12 text-center border-2 border-dashed border-[#1b253a] rounded-2xl bg-[#0b101b]/50">
+          <i class="fa-solid fa-sliders text-2xl text-amber-500/80 mb-2"></i>
+          <h3 class="text-sm font-bold text-gray-200">Tùy chỉnh thông số ở trên hoặc Chat bên phải</h3>
+          <p class="text-xs text-gray-400 mt-1">Sau đó bấm <b>"Dựng Video Theo Cấu Hình"</b> để xem từng cảnh và video hoàn chỉnh.</p>
         </div>
       </div>
+    </div>
+
+    <!-- View 2: Script -->
+    <div id="view-script" class="p-4 hidden">
+      <div id="scriptContainer" class="bg-[#0d1320] border border-[#1b253a] rounded-xl p-4 text-xs text-gray-300">Chưa có kịch bản.</div>
+    </div>
+
+    <!-- View 3: Live Config JSON -->
+    <div id="view-config" class="p-4 hidden">
+      <pre id="liveConfigJson" class="bg-[#0a0e18] border border-[#1b253a] rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-auto max-h-96"></pre>
     </div>
   </main>
 
+  <!-- ================= 3. RIGHT PANEL: AI CO-PILOT CHAT ================= -->
+  <aside class="w-full lg:w-80 bg-[#0b101b] border-l border-[#182133] flex flex-col shrink-0 h-80 lg:h-screen">
+    <div class="p-3.5 border-b border-[#182133] flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-extrabold text-white uppercase tracking-wider">AI Co-Pilot Chỉnh Video</span>
+      </div>
+      <span class="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Chat → Input</span>
+    </div>
+
+    <!-- Quick Chat Chips -->
+    <div class="p-2.5 border-b border-[#182133] flex flex-wrap gap-1.5 text-[10px]">
+      <button onclick="sendQuickChat('Làm dọc 9:16 kiểu TikTok, giật mạnh theo beat 128 BPM, chữ CapCut')" class="px-2 py-1 rounded-lg bg-[#121a2b] hover:bg-amber-500/20 text-amber-300 border border-[#22304b] transition">🔥 TikTok Giật 128 BPM</button>
+      <button onclick="sendQuickChat('Đổi màu đỏ chiến trận, bật tàn lửa bay và RGB Glitch')" class="px-2 py-1 rounded-lg bg-[#121a2b] hover:bg-amber-500/20 text-red-300 border border-[#22304b] transition">🔴 Đỏ + Tàn lửa + Glitch</button>
+      <button onclick="sendQuickChat('Khung ngang 16:9, êm dịu kiểu sử thi vàng, phụ đề karaoke')" class="px-2 py-1 rounded-lg bg-[#121a2b] hover:bg-amber-500/20 text-emerald-300 border border-[#22304b] transition">🐉 Sử Thi Êm Dịu</button>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+      <div class="bg-[#111827] border border-[#1f293d] rounded-xl p-3 text-gray-300 leading-relaxed">
+        <b class="text-amber-400 block mb-1">🤖 Trợ lý Studio v3.0</b>
+        Bạn có thể chat tự nhiên kiểu: <i>"Cho khung dọc 9:16, giật giật mạnh theo beat 130 BPM, bật flash và glitch, đọc nhanh hơn"</i> — tôi sẽ tự động chỉnh đúng vào bảng Input bên trái cho bạn kiểm tra!
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="p-3 border-t border-[#182133]">
+      <div class="flex gap-2">
+        <input
+          type="text"
+          id="chatInput"
+          onkeydown="if(event.key==='Enter') sendChat()"
+          placeholder="Chat để chỉnh cấu hình video..."
+          class="flex-1 bg-[#080c15] border border-[#22304b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+        >
+        <button onclick="sendChat()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-xl text-xs transition">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
   <!-- ================= MODAL: API KEYS ================= -->
   <div id="apiModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#101726] border border-[#202c44] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#1f293d] pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-amber-500"></i> Cài Đặt API (Tùy Chọn)
-        </h3>
+    <div class="bg-[#101726] border border-[#202c44] rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b border-[#1f293d] pb-2.5">
+        <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> Cài Đặt API Keys</h3>
         <button onclick="closeApiModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-xs text-gray-400 leading-relaxed">
-        Hệ thống Sử Ký AI đã tích hợp sẵn <b>Wikipedia</b> và <b>Edge-TTS miễn phí</b>. Nếu bạn muốn dùng thêm Claude AI viết kịch bản nâng cao hoặc Flux vẽ ảnh nghệ thuật, hãy điền API keys bên dưới:
-      </p>
-      
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-medium text-gray-300 mb-1">Anthropic Claude API Key</label>
-          <input type="password" id="keyClaude" placeholder="sk-ant-..." class="w-full bg-[#0a0e18] border border-[#22304b] rounded-lg p-2.5 text-white">
-        </div>
-        <div>
-          <label class="block font-medium text-gray-300 mb-1">ElevenLabs API Key (Tùy chọn, mặc định đã có Edge-TTS)</label>
-          <input type="password" id="keyEleven" placeholder="xi-..." class="w-full bg-[#0a0e18] border border-[#22304b] rounded-lg p-2.5 text-white">
-        </div>
-        <div>
-          <label class="block font-medium text-gray-300 mb-1">Replicate API Token (Tạo ảnh Flux AI 1080p)</label>
-          <input type="password" id="keyReplicate" placeholder="r8_..." class="w-full bg-[#0a0e18] border border-[#22304b] rounded-lg p-2.5 text-white">
-        </div>
+      <div>
+        <label class="block text-gray-300 mb-1">Anthropic Claude API Key (AI Director & Co-Pilot)</label>
+        <input type="password" id="keyClaude" placeholder="sk-ant-..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white">
       </div>
-
-      <div class="flex justify-end gap-2 pt-3 border-t border-[#1f293d]">
-        <button onclick="closeApiModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-lg">Đóng</button>
-        <button onclick="saveApiKeys()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-black text-xs font-bold rounded-lg">Lưu Cấu Hình</button>
+      <div>
+        <label class="block text-gray-300 mb-1">HuggingFace Token — Vẽ tranh AI Flux MIỄN PHÍ theo mô tả cảnh</label>
+        <input type="password" id="keyHf" placeholder="hf_..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white">
+      </div>
+      <div>
+        <label class="block text-gray-300 mb-1">Pollinations API Key (Vẽ AI theo mô tả cảnh - tùy chọn)</label>
+        <input type="password" id="keyPollinations" placeholder="pk_..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white">
+      </div>
+      <div>
+        <label class="block text-gray-300 mb-1">Replicate API Token (Tạo tranh AI Flux Schnell)</label>
+        <input type="password" id="keyReplicate" placeholder="r8_..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white">
+      </div>
+      <div>
+        <label class="block text-gray-300 mb-1">ElevenLabs API Key (Tùy chọn)</label>
+        <input type="password" id="keyEleven" placeholder="xi-..." class="w-full bg-[#080c15] border border-[#22304b] rounded-lg p-2 text-white">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeApiModal()" class="px-3.5 py-1.5 bg-gray-800 text-gray-300 rounded-lg">Đóng</button>
+        <button onclick="saveApiKeys()" class="px-3.5 py-1.5 bg-amber-500 text-black font-bold rounded-lg">Lưu</button>
       </div>
     </div>
   </div>
 
   <!-- ================= MODAL: VIDEO PREVIEW ================= -->
   <div id="videoModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#0e1422] border border-[#202c44] rounded-2xl max-w-4xl w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#1f293d] pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2" id="modalVideoTitle">
-          <i class="fa-solid fa-film text-amber-500"></i> Video Sử Thi Hoàn Chỉnh
-        </h3>
+    <div class="bg-[#0e1422] border border-[#202c44] rounded-2xl max-w-4xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-[#1f293d] pb-2.5">
+        <h3 class="text-sm font-bold text-white" id="modalVideoTitle">Video Hoàn Chỉnh</h3>
         <button onclick="closeVideoModal()" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center border border-gray-800">
         <video id="player" controls class="w-full h-full object-contain"></video>
       </div>
-      <div class="flex items-center justify-between text-xs text-gray-400">
-        <span>Độ phân giải: 1920x1080 Full HD • Hiệu ứng điện ảnh Ken Burns • Âm thanh stereo</span>
-        <a id="downloadLink" href="#" download class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black font-extrabold rounded-xl transition flex items-center gap-2">
-          <i class="fa-solid fa-download"></i> Tải Video MP4 Về Máy
+      <div class="flex justify-between items-center text-xs text-gray-400">
+        <span id="modalVideoMeta">Remotion v3</span>
+        <a id="downloadLink" href="#" download class="px-4 py-2 bg-amber-500 text-black font-extrabold rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-download"></i> Tải MP4
         </a>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPT LOGIC -->
   <script>
+    let videoConfig = null;
+    let presetsData = {};
     let currentJobId = null;
     let pollInterval = null;
+    let activeAudio = null;
 
-    function openApiModal() { document.getElementById('apiModal').classList.remove('hidden'); }
-    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
-    function closeVideoModal() { 
-      document.getElementById('videoModal').classList.add('hidden'); 
-      document.getElementById('player').pause();
+    async function initStudio() {
+      const [cfgRes, stRes] = await Promise.all([
+        fetch('/api/config/defaults'),
+        fetch('/api/settings/status')
+      ]);
+      const cfgJson = await cfgRes.json();
+      videoConfig = cfgJson.default_config;
+      presetsData = cfgJson.presets;
+      applyConfigToInputs(videoConfig);
+
+      const st = await stRes.json();
+      document.getElementById('badgeRemotion').innerText = st.remotion_ready ? 'Remotion v3 ✓' : 'FFmpeg';
+      document.getElementById('badgeClaude').innerText = st.claude_configured ? 'Claude AI ✓' : 'Smart + Rule';
+      document.getElementById('badgeFlux').innerText = st.ai_image_configured ? 'AI Image ✓' : 'Scene Search';
+    }
+    initStudio();
+
+    function switchCfgTab(tab) {
+      ['rhythm', 'content', 'color', 'audio', 'typo'].forEach(t => {
+        document.getElementById(`cfgTab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`cfgTabBtn-${t}`);
+        btn.className = t === tab
+          ? 'px-3.5 py-2 rounded-t-xl bg-[#0d1320] text-amber-400 border-t border-x border-[#1c263b] whitespace-nowrap'
+          : 'px-3.5 py-2 rounded-t-xl text-gray-400 hover:text-white whitespace-nowrap';
+      });
     }
 
-    async function saveApiKeys() {
-      const claude = document.getElementById('keyClaude').value;
-      const eleven = document.getElementById('keyEleven').value;
-      const replicate = document.getElementById('keyReplicate').value;
-      
-      const res = await fetch('/api/settings', {
+    function switchViewTab(tab) {
+      ['scenes', 'script', 'config'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`viewBtn-${t}`);
+        btn.className = t === tab ? 'pb-2.5 text-amber-400 border-b-2 border-amber-500' : 'pb-2.5 text-gray-400 hover:text-white';
+      });
+    }
+
+    function toggleCustomScript() {
+      const isCustom = document.getElementById('cfgSourceType').value === 'custom';
+      document.getElementById('cfgCustomScript').disabled = !isCustom;
+      document.getElementById('cfgCustomScript').classList.toggle('opacity-40', !isCustom);
+    }
+
+    function applyConfigToInputs(cfg) {
+      if (!cfg) return;
+      document.getElementById('cfgTopic').value = cfg.content.topic || '';
+      document.getElementById('cfgAspect').value = cfg.content.aspect_ratio || '16:9';
+      document.getElementById('cfgScenes').value = cfg.content.max_scenes || 4;
+      document.getElementById('cfgSourceType').value = cfg.content.source_type || 'wikipedia';
+      document.getElementById('cfgCustomScript').value = cfg.content.custom_script || '';
+      document.getElementById('cfgVisualSource').value = cfg.visuals.source || 'auto';
+      document.getElementById('cfgArtStyle').value = cfg.visuals.art_style || 'epic_oil_painting';
+      document.getElementById('cfgCharAnchor').value = cfg.visuals.character_anchor || '';
+      document.getElementById('cfgEngine').value = cfg.visuals.render_engine || 'remotion';
+
+      document.getElementById('cfgPacing').value = cfg.rhythm_vfx.pacing || 'beat_sync';
+      document.getElementById('cfgBpm').value = cfg.rhythm_vfx.bpm || 124;
+      document.getElementById('cfgShake').value = cfg.rhythm_vfx.shake_intensity || 'beat_shake';
+      document.getElementById('cfgBeatPump').value = Math.round((cfg.rhythm_vfx.beat_pump ?? 0.55) * 100);
+      document.getElementById('cfgFlashCut').checked = !!cfg.rhythm_vfx.flash_cut;
+      document.getElementById('cfgGlitchRgb').checked = !!cfg.rhythm_vfx.glitch_rgb;
+
+      document.getElementById('cfgTheme').value = cfg.color_grading.theme || 'imperial_gold';
+      document.getElementById('cfgParticles').value = cfg.color_grading.particles || 'gold_dust';
+      document.getElementById('cfgContrast').value = Math.round((cfg.color_grading.contrast ?? 1.12) * 100);
+      document.getElementById('cfgSat').value = Math.round((cfg.color_grading.saturation ?? 1.16) * 100);
+      document.getElementById('cfgBright').value = Math.round((cfg.color_grading.brightness ?? 0.92) * 100);
+      document.getElementById('cfgVig').value = Math.round((cfg.color_grading.vignette ?? 0.65) * 100);
+
+      document.getElementById('cfgSpeed').value = Math.round((cfg.audio.voice_speed ?? 1.05) * 100);
+      document.getElementById('cfgBgmVol').value = Math.round((cfg.audio.bgm_volume ?? 0.18) * 100);
+      document.getElementById('cfgBgm').value = cfg.audio.bgm_preset || 'epic_ambient';
+      document.getElementById('cfgSfxBoom').checked = !!cfg.audio.sfx_boom;
+      document.getElementById('cfgSfxWhoosh').checked = !!cfg.audio.sfx_whoosh;
+      document.getElementById('cfgSfxGlitch').checked = !!cfg.audio.sfx_glitch;
+
+      document.getElementById('cfgSubStyle').value = cfg.typography.subtitle_style || 'capcut_pop';
+      document.getElementById('cfgTextAnim').value = cfg.typography.text_animation || 'pop_scale';
+      document.getElementById('cfgHighlightColor').value = cfg.typography.highlight_color || '#fbbf24';
+      document.getElementById('cfgShowHud').checked = !!cfg.typography.show_hud;
+
+      toggleCustomScript();
+      updateLabelsAndJson();
+    }
+
+    function syncFromInputs() {
+      if (!videoConfig) return;
+      videoConfig.content.topic = document.getElementById('cfgTopic').value.trim() || 'Lịch sử Việt Nam';
+      videoConfig.content.aspect_ratio = document.getElementById('cfgAspect').value;
+      videoConfig.content.max_scenes = parseInt(document.getElementById('cfgScenes').value);
+      videoConfig.content.source_type = document.getElementById('cfgSourceType').value;
+      videoConfig.content.custom_script = document.getElementById('cfgCustomScript').value;
+      videoConfig.visuals.source = document.getElementById('cfgVisualSource').value;
+      videoConfig.visuals.art_style = document.getElementById('cfgArtStyle').value;
+      videoConfig.visuals.character_anchor = document.getElementById('cfgCharAnchor').value.trim();
+      videoConfig.visuals.render_engine = document.getElementById('cfgEngine').value;
+
+      videoConfig.rhythm_vfx.pacing = document.getElementById('cfgPacing').value;
+      videoConfig.rhythm_vfx.bpm = parseInt(document.getElementById('cfgBpm').value);
+      videoConfig.rhythm_vfx.shake_intensity = document.getElementById('cfgShake').value;
+      videoConfig.rhythm_vfx.beat_pump = parseInt(document.getElementById('cfgBeatPump').value) / 100;
+      videoConfig.rhythm_vfx.flash_cut = document.getElementById('cfgFlashCut').checked;
+      videoConfig.rhythm_vfx.glitch_rgb = document.getElementById('cfgGlitchRgb').checked;
+
+      videoConfig.color_grading.theme = document.getElementById('cfgTheme').value;
+      videoConfig.color_grading.particles = document.getElementById('cfgParticles').value;
+      videoConfig.color_grading.contrast = parseInt(document.getElementById('cfgContrast').value) / 100;
+      videoConfig.color_grading.saturation = parseInt(document.getElementById('cfgSat').value) / 100;
+      videoConfig.color_grading.brightness = parseInt(document.getElementById('cfgBright').value) / 100;
+      videoConfig.color_grading.vignette = parseInt(document.getElementById('cfgVig').value) / 100;
+
+      videoConfig.audio.voice_speed = parseInt(document.getElementById('cfgSpeed').value) / 100;
+      videoConfig.audio.bgm_volume = parseInt(document.getElementById('cfgBgmVol').value) / 100;
+      videoConfig.audio.bgm_preset = document.getElementById('cfgBgm').value;
+      videoConfig.audio.sfx_boom = document.getElementById('cfgSfxBoom').checked;
+      videoConfig.audio.sfx_whoosh = document.getElementById('cfgSfxWhoosh').checked;
+      videoConfig.audio.sfx_glitch = document.getElementById('cfgSfxGlitch').checked;
+
+      videoConfig.typography.subtitle_style = document.getElementById('cfgSubStyle').value;
+      videoConfig.typography.text_animation = document.getElementById('cfgTextAnim').value;
+      videoConfig.typography.highlight_color = document.getElementById('cfgHighlightColor').value;
+      videoConfig.typography.show_hud = document.getElementById('cfgShowHud').checked;
+
+      updateLabelsAndJson();
+    }
+
+    function updateLabelsAndJson() {
+      document.getElementById('lblBpm').innerText = `${videoConfig.rhythm_vfx.bpm} BPM`;
+      document.getElementById('lblPump').innerText = `${Math.round(videoConfig.rhythm_vfx.beat_pump * 100)}%`;
+      document.getElementById('lblScenes').innerText = `${videoConfig.content.max_scenes} cảnh`;
+      document.getElementById('lblContrast').innerText = videoConfig.color_grading.contrast.toFixed(2);
+      document.getElementById('lblSat').innerText = videoConfig.color_grading.saturation.toFixed(2);
+      document.getElementById('lblBright').innerText = videoConfig.color_grading.brightness.toFixed(2);
+      document.getElementById('lblVig').innerText = `${Math.round(videoConfig.color_grading.vignette * 100)}%`;
+      document.getElementById('lblSpeed').innerText = `${videoConfig.audio.voice_speed.toFixed(2)}x`;
+      document.getElementById('lblBgmVol').innerText = `${Math.round(videoConfig.audio.bgm_volume * 100)}%`;
+      document.getElementById('lblHighlightHex').innerText = videoConfig.typography.highlight_color;
+      document.getElementById('liveConfigJson').textContent = JSON.stringify(videoConfig, null, 2);
+    }
+
+    function deepMerge(target, patch) {
+      const out = { ...target };
+      for (const k of Object.keys(patch || {})) {
+        if (patch[k] && typeof patch[k] === 'object' && !Array.isArray(patch[k])) {
+          out[k] = deepMerge(out[k] || {}, patch[k]);
+        } else {
+          out[k] = patch[k];
+        }
+      }
+      return out;
+    }
+
+    function applyPreset(name) {
+      if (!presetsData[name]) return;
+      videoConfig = deepMerge(videoConfig, presetsData[name]);
+      applyConfigToInputs(videoConfig);
+      appendChat('ai', `Đã nạp Preset: <b>${presetsData[name].preset_name}</b> vào toàn bộ bảng Input!`);
+    }
+
+    function appendChat(role, htmlText) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'bg-amber-500/15 border border-amber-500/30 rounded-xl p-2.5 text-amber-100 ml-4'
+        : 'bg-[#111827] border border-[#1f293d] rounded-xl p-2.5 text-gray-300 mr-2 leading-relaxed';
+      div.innerHTML = htmlText;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickChat(text) {
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      appendChat('user', msg);
+
+      const res = await fetch('/api/copilot/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claude, eleven, replicate })
+        body: JSON.stringify({ message: msg, config: videoConfig })
       });
-      if(res.ok) {
-        alert('✅ Đã lưu cấu hình API!');
-        closeApiModal();
+      const data = await res.json();
+      if (data.updated_config) {
+        videoConfig = data.updated_config;
+        applyConfigToInputs(videoConfig);
       }
+      appendChat('ai', `<b>🤖 Đã chỉnh Input:</b> ${data.reply}`);
+    }
+
+    async function uploadReferenceVideo(el) {
+      const file = el.files[0];
+      if (!file) return;
+      const st = document.getElementById('refStatus');
+      st.classList.remove('hidden');
+      st.innerText = 'Đang phân tích nhịp cắt & tỷ lệ video mẫu...';
+
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/reference/analyze', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.config_patch) {
+        videoConfig = deepMerge(videoConfig, data.config_patch);
+        applyConfigToInputs(videoConfig);
+        st.innerText = '✓ Đã học xong cấu hình từ video mẫu!';
+        appendChat('ai', `<b>🎞️ Video Mẫu:</b> ${data.summary}`);
+      }
+    }
+
+    async function uploadBgmFile(el) {
+      const file = el.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload/bgm', { method: 'POST', body: fd });
+      const data = await res.json();
+      videoConfig.audio.bgm_preset = 'custom';
+      videoConfig.audio.bgm_custom_path = data.path;
+      applyConfigToInputs(videoConfig);
+      appendChat('ai', `🎵 Đã gắn nhạc nền riêng: <b>${data.filename}</b>`);
     }
 
     async function startGeneration() {
-      const topic = document.getElementById('topicInput').value.trim();
-      const count = parseInt(document.getElementById('sceneCount').value);
-      const voice = document.getElementById('voiceSelect').value;
-      if(!topic) return alert('Vui lòng nhập chủ đề!');
-
+      syncFromInputs();
       const btn = document.getElementById('btnStart');
       btn.disabled = true;
-      btn.classList.add('opacity-50', 'cursor-not-allowed');
-
+      btn.classList.add('opacity-50');
+      document.getElementById('btnExport').classList.add('hidden');
       document.getElementById('detailedProgress').classList.remove('hidden');
-      document.getElementById('taskStatusText').innerText = `Đang phân tích chủ đề: "${topic}"`;
-      document.getElementById('currentStepName').innerHTML = '<i class="fa-solid fa-circle-notch animate-spin text-xs"></i> 1/4: Đang đọc tư liệu từ Wikipedia & Wikimedia...';
-      document.getElementById('progressBar').style.width = '15%';
 
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, max_scenes: count, voice: voice })
-        });
-        const data = await res.json();
-        currentJobId = data.job_id;
-
-        if (pollInterval) clearInterval(pollInterval);
-        pollInterval = setInterval(pollProgress, 1200);
-
-      } catch (err) {
-        alert('Lỗi khởi động: ' + err.message);
-        btn.disabled = false;
-        btn.classList.remove('opacity-50', 'cursor-not-allowed');
-      }
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: videoConfig })
+      });
+      const data = await res.json();
+      currentJobId = data.job_id;
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(pollProgress, 1200);
     }
 
     async function pollProgress() {
-      if(!currentJobId) return;
+      if (!currentJobId) return;
+      const res = await fetch(`/api/job/${currentJobId}`);
+      const data = await res.json();
 
-      try {
-        const res = await fetch(`/api/job/${currentJobId}`);
-        const data = await res.json();
+      document.getElementById('currentStepName').innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> ${data.step_message || 'Đang xử lý...'}`;
+      document.getElementById('progressBar').style.width = `${data.progress_pct || 10}%`;
+      document.getElementById('currentProgressPct').innerText = `${data.progress_pct || 10}%`;
+      document.getElementById('taskSubText').innerText = data.step_detail || '';
 
-        // Update progress bar
-        document.getElementById('currentStepName').innerHTML = `<i class="fa-solid fa-circle-notch animate-spin text-xs"></i> ${data.step_message || 'Đang xử lý...'}`;
-        document.getElementById('progressBar').style.width = `${data.progress_pct || 10}%`;
-        document.getElementById('currentProgressPct').innerText = `${data.progress_pct || 10}%`;
-        document.getElementById('taskSubText').innerText = data.step_detail || '';
+      if (data.scenes && data.scenes.length) {
+        renderScenesGrid(data.scenes);
+        renderScriptView(data.director_info, data.scenes);
+        document.getElementById('statsCount').innerText = `${data.scenes.filter(s => s.status === 'done').length}/${data.scenes.length} cảnh`;
+      }
 
-        // Render scenes
-        if (data.scenes && data.scenes.length > 0) {
-          renderScenesGrid(data.scenes);
-          document.getElementById('statsCount').innerText = `${data.scenes.filter(s => s.status === 'done').length}/${data.scenes.length} cảnh hoàn thành`;
-        }
-
-        // Hoàn tất
-        if (data.status === 'done') {
-          clearInterval(pollInterval);
-          document.getElementById('progressBar').style.width = '100%';
-          document.getElementById('currentProgressPct').innerText = '100%';
-          document.getElementById('taskStatusText').innerText = '🎉 Hoàn tất video sử thi!';
-          document.getElementById('currentStepName').innerHTML = '✅ Video đã được render hoàn chỉnh!';
-          document.getElementById('btnExport').classList.remove('hidden');
-          
-          const btn = document.getElementById('btnStart');
-          btn.disabled = false;
-          btn.classList.remove('opacity-50', 'cursor-not-allowed');
-        } else if (data.status === 'failed') {
-          clearInterval(pollInterval);
-          alert('Pipeline thất bại: ' + (data.error || 'Lỗi không xác định'));
-          const btn = document.getElementById('btnStart');
-          btn.disabled = false;
-          btn.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
-      } catch (e) {
-        console.error(e);
+      if (data.status === 'done') {
+        clearInterval(pollInterval);
+        document.getElementById('currentStepName').innerText = `✅ ${data.step_message}`;
+        document.getElementById('btnExport').classList.remove('hidden');
+        document.getElementById('btnStart').disabled = false;
+        document.getElementById('btnStart').classList.remove('opacity-50');
+      } else if (data.status === 'failed') {
+        clearInterval(pollInterval);
+        alert('Lỗi: ' + (data.error || 'Không xác định'));
+        document.getElementById('btnStart').disabled = false;
+        document.getElementById('btnStart').classList.remove('opacity-50');
       }
     }
 
     function renderScenesGrid(scenes) {
-      const container = document.getElementById('scenesContainer');
-      container.innerHTML = scenes.map(scene => `
-        <div class="bg-[#0f1523] border border-[#1b253a] rounded-xl overflow-hidden flex flex-col group hover:border-amber-500/50 transition duration-300 shadow-lg">
-          <!-- Thumbnail -->
-          <div class="aspect-video bg-[#070b12] relative flex items-center justify-center overflow-hidden border-b border-[#1b253a]">
-            ${scene.image_url ? `
-              <img src="${scene.image_url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Cảnh ${scene.id}">
-            ` : `
-              <div class="flex flex-col items-center gap-2 text-gray-500">
-                <i class="fa-solid fa-circle-notch animate-spin text-xl text-amber-500"></i>
-                <span class="text-[10px] tracking-wider uppercase font-medium">Đang xử lý cảnh</span>
-              </div>
-            `}
-            <span class="absolute top-2 left-2 bg-black/80 backdrop-blur-sm text-[11px] font-bold text-amber-400 px-2 py-0.5 rounded border border-amber-500/30">
-              Cảnh ${scene.id}
-            </span>
-            <span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded ${scene.status === 'done' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">
-              ${scene.status === 'done' ? '✓ Đã xong' : 'Đang tạo'}
-            </span>
+      document.getElementById('scenesContainer').innerHTML = scenes.map(s => `
+        <div class="bg-[#0d1320] border border-[#1b253a] rounded-xl overflow-hidden flex flex-col">
+          <div class="aspect-video bg-[#070a12] relative overflow-hidden border-b border-[#1b253a]">
+            ${s.image_url ? `<img src="${s.image_url}" class="w-full h-full object-cover">` : `<div class="h-full flex items-center justify-center text-amber-400"><i class="fa-solid fa-spinner animate-spin"></i></div>`}
+            <span class="absolute top-2 left-2 bg-black/80 text-[10px] font-bold text-amber-400 px-2 py-0.5 rounded">${s.year_badge || `Cảnh ${s.id}`}</span>
+            <span class="absolute bottom-2 left-2 bg-black/75 text-[10px] text-gray-200 px-2 py-0.5 rounded">${s.layout} • ${s.motion}</span>
           </div>
-
-          <!-- Content narration -->
-          <div class="p-3.5 flex-1 flex flex-col justify-between">
+          <div class="p-3 flex-1 flex flex-col justify-between gap-2 text-xs">
             <div>
-              <div class="flex items-center justify-between text-[11px] font-bold text-gray-300 mb-1">
-                <span>Lời Dẫn</span>
-                <span class="text-amber-400/80 font-mono font-normal">${scene.duration || 5} giây</span>
+              <div class="flex justify-between font-bold text-amber-400 mb-1">
+                <span class="truncate">${s.headline}</span>
+                <span class="text-gray-400 font-mono">${s.duration}s</span>
               </div>
-              <p class="text-xs text-gray-300 line-clamp-3 leading-relaxed">
-                ${scene.narration || 'Đang biên soạn lời thoại...'}
-              </p>
+              <p class="text-gray-300 line-clamp-3">${s.narration}</p>
+              ${s.image_prompt ? `<p class="text-[10px] text-amber-200/70 italic line-clamp-2 mt-1" title="${s.image_prompt}">🎨 ${s.image_prompt}</p>` : ''}
             </div>
-
-            <!-- Footer audio -->
-            <div class="mt-3 pt-2.5 border-t border-[#192235] flex items-center justify-between text-[11px]">
-              <span class="text-gray-500 text-[10px] truncate max-w-[120px]">
-                <i class="fa-solid fa-camera mr-1 text-gray-400"></i> 1080p
-              </span>
-              ${scene.audio_url ? `
-                <button onclick="playAudio('${scene.audio_url}')" class="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 rounded-lg border border-amber-500/20 transition">
-                  <i class="fa-solid fa-volume-high"></i> Nghe Giọng Đọc
-                </button>
-              ` : `
-                <span class="text-gray-600 text-[10px]">Đang tạo MP3...</span>
-              `}
+            <div class="flex justify-between items-center pt-2 border-t border-[#182133] text-[10px]">
+              <span class="text-gray-500">Chuyển: ${s.transition}</span>
+              ${s.audio_url ? `<button onclick="playAudio('${s.audio_url}')" class="text-amber-400 font-semibold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>` : ''}
             </div>
           </div>
         </div>
       `).join('');
     }
 
-    let activeAudio = null;
+    function renderScriptView(info, scenes) {
+      document.getElementById('scriptContainer').innerHTML = `
+        <div class="mb-3 pb-2 border-b border-[#1b253a]">
+          <b class="text-sm text-white">${info?.title || ''}</b>
+          <span class="text-amber-400 ml-2">(${info?.directed_by || ''})</span>
+        </div>
+        <div class="space-y-2.5">
+          ${scenes.map(s => `<div class="p-2.5 bg-[#080c15] rounded-lg border border-[#192235]"><b class="text-amber-400">Cảnh ${s.id} (${s.duration}s • ${s.layout}):</b> ${s.narration}</div>`).join('')}
+        </div>
+      `;
+    }
+
     function playAudio(url) {
-      if(activeAudio) activeAudio.pause();
+      if (activeAudio) activeAudio.pause();
       activeAudio = new Audio(url);
       activeAudio.play();
     }
 
-    async function renderFinalVideo() {
-      if(!currentJobId) return;
+    function openApiModal() { document.getElementById('apiModal').classList.remove('hidden'); }
+    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
+    function closeVideoModal() {
+      document.getElementById('videoModal').classList.add('hidden');
+      document.getElementById('player').pause();
+    }
+
+    async function saveApiKeys() {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          claude: document.getElementById('keyClaude').value.trim(),
+          hf_token: document.getElementById('keyHf').value.trim(),
+          pollinations_key: document.getElementById('keyPollinations').value.trim(),
+          replicate: document.getElementById('keyReplicate').value.trim(),
+          eleven: document.getElementById('keyEleven').value.trim()
+        })
+      });
+      closeApiModal();
+      initStudio();
+    }
+
+    async function openVideoModal() {
+      if (!currentJobId) return;
       const res = await fetch(`/api/job/${currentJobId}/video`);
       const data = await res.json();
-      if(data.video_url) {
-        document.getElementById('player').src = data.video_url;
-        document.getElementById('downloadLink').href = data.video_url;
-        document.getElementById('modalVideoTitle').innerHTML = `<i class="fa-solid fa-film text-amber-500"></i> ${data.title || 'Video Hoàn Chỉnh'}`;
-        document.getElementById('videoModal').classList.remove('hidden');
-      } else {
-        alert('Video đang được tổng hợp, vui lòng đợi vài giây!');
-      }
+      document.getElementById('player').src = data.video_url;
+      document.getElementById('downloadLink').href = data.video_url;
+      document.getElementById('modalVideoTitle').innerText = data.title;
+      document.getElementById('modalVideoMeta').innerText = `Engine: ${data.rendered_by}`;
+      document.getElementById('videoModal').classList.remove('hidden');
     }
   </script>
 </body>
